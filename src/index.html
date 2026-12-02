@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' jaguar-audio:;">
+    <title>JaguarSync</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="JaguarSync">
+        <img class="brand-mark" src="assets/jaguarsync-icon.svg" alt="">
+        <span>jaguar<span class="brand-light">sync</span><small>Tu música donde quieras, fácil y rápido</small></span>
+      </a>
+      <div class="header-actions">
+        <button id="about-button" class="about-button" type="button">Acerca de</button>
+        <span class="status-pill"><span class="status-dot"></span> LISTO PARA SINCRONIZAR</span>
+      </div>
+    </header>
+
+    <main class="app-layout">
+      <aside class="controls-sidebar" aria-label="Opciones de sincronización">
+        <section class="intro">
+          <div>
+            <p class="eyebrow">TU MÚSICA, CONTIGO</p>
+            <h1>Tu música donde quieras.</h1>
+            <p class="muted">Sincroniza fácil y rápido.</p>
+          </div>
+          <div class="intro-icon" aria-hidden="true">♫</div>
+        </section>
+
+        <section class="setup-grid">
+          <article class="panel source-panel">
+            <div class="panel-heading"><span class="step">01</span><div><h2>Biblioteca musical</h2><p>La carpeta donde guardas tu música</p></div></div>
+            <div class="path-control"><span id="source-path" class="path-label">Ninguna carpeta seleccionada</span><button id="choose-source" class="button secondary">Elegir carpeta</button></div>
+            <div id="scan-progress" class="scan-progress" role="progressbar" aria-label="Analizando biblioteca" hidden><span></span></div>
+          </article>
+          <article class="panel device-panel">
+            <div class="panel-heading"><span class="step">02</span><div><h2>Dispositivo USB</h2><p>Memoria, disco o teléfono conectado</p></div></div>
+            <div class="path-control"><select id="device-select" aria-label="Dispositivo conectado"><option value="">No se encontraron dispositivos</option></select><button id="refresh-devices" class="button icon-button" title="Buscar dispositivos">↻</button></div>
+            <div class="device-manual"><span id="device-path" class="path-label" hidden></span><button id="choose-device" class="text-button">Elegir ruta específica</button></div>
+          </article>
+        </section>
+
+        <article class="panel options-panel">
+          <p class="eyebrow">OPCIONES DE COPIA</p>
+          <label class="field-label" for="sync-mode">Modo de sincronización</label>
+          <select id="sync-mode"><option value="copy">Añadir y actualizar · no borra música</option><option value="mirror">Modo espejo · elimina música no seleccionada</option></select>
+          <label class="check-row"><input id="extract-covers" type="checkbox"><span>Guardar carátula como <code>cover.jpg</code></span></label>
+          <label class="field-label" for="cover-size">Tamaño máximo de carátula</label>
+          <select id="cover-size"><option value="original" selected>Original</option><option value="300">300 × 300 px</option><option value="600">600 × 600 px</option><option value="1000">1000 × 1000 px</option><option value="1500">1500 × 1500 px</option></select>
+          <p class="hint">Las carátulas incrustadas se conservan. La copia cover.jpg se guarda en cada álbum.</p>
+        </article>
+
+        <footer class="sync-footer">
+          <div><strong id="selection-summary">0 canciones seleccionadas</strong><span>Se copiarán dentro de <code>Music/</code>.</span></div>
+          <button id="sync-button" class="button primary" disabled><span>⇧</span> Sincronizar selección</button>
+        </footer>
+      </aside>
+
+      <section class="workspace" aria-label="Biblioteca y listas">
+        <p id="message" class="message" role="status" aria-live="polite" hidden></p>
+        <div class="workspace-tabs" role="tablist" aria-label="Contenido">
+          <button id="library-tab-button" class="tab-button" type="button" role="tab" aria-selected="true" aria-controls="library-tab">Biblioteca <span id="track-count" class="count">0</span></button>
+          <button id="playlists-tab-button" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="playlists-tab">Listas <span id="playlist-count" class="count">0</span></button>
+        </div>
+
+        <section id="player-panel" class="panel player-panel" hidden>
+          <div class="player-track"><p class="eyebrow">REPRODUCIENDO</p><strong id="player-title">—</strong></div>
+          <audio id="audio-player" controls preload="none"></audio>
+        </section>
+
+        <section id="library-tab" class="tab-panel" role="tabpanel" aria-labelledby="library-tab-button">
+          <article id="library-panel" class="panel tracks-panel">
+            <div class="section-title"><div><p class="eyebrow">BIBLIOTECA</p><h2>Explora tu música</h2><p class="library-hint">Abre un artista para explorar y usa el menú de una canción para añadirla a una lista.</p></div><button id="select-all" class="text-button" disabled>Seleccionar todo</button></div>
+            <div id="tracks" class="tracks-list"><div class="empty-state"><span>♫</span><strong>Tu música aparecerá aquí</strong><p>Selecciona una carpeta para empezar.</p></div></div>
+          </article>
+        </section>
+
+        <section id="playlists-tab" class="tab-panel" role="tabpanel" aria-labelledby="playlists-tab-button" hidden>
+          <article id="playlist-panel" class="panel playlist-panel">
+            <div class="section-title"><div><p class="eyebrow">A TU MANERA</p><h2>Listas de reproducción</h2><p class="library-hint">Crea listas vacías o añade canciones desde el menú de cada pista.</p></div><button id="new-playlist" class="button small-button">＋ Crear lista</button></div>
+            <div id="playlists" class="playlist-list"><p class="hint">Todavía no hay listas de reproducción.</p></div>
+          </article>
+        </section>
+      </section>
+    </main>
+    <dialog id="playlist-dialog" class="playlist-dialog">
+      <form id="playlist-form">
+        <p class="eyebrow">TU COLECCIÓN</p>
+        <h2>Crear lista de reproducción</h2>
+        <p id="playlist-dialog-hint" class="dialog-hint">Puedes añadir canciones más tarde desde el menú de cada canción.</p>
+        <label class="field-label" for="playlist-name-input">Nombre de la lista</label>
+        <input id="playlist-name-input" name="name" type="text" maxlength="60" required autocomplete="off" placeholder="Por ejemplo, Favoritos">
+        <div class="dialog-actions">
+          <button id="cancel-playlist" class="button secondary" type="button">Cancelar</button>
+          <button class="button primary" type="submit">Crear lista</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="about-dialog" class="about-dialog" aria-labelledby="about-title">
+      <div class="about-brand">
+        <img src="assets/jaguarsync-icon.svg" alt="Símbolo de sincronización">
+        <div>
+          <p class="eyebrow">ACERCA DE</p>
+          <h2 id="about-title">JaguarSync</h2>
+          <p class="creator-credit"><strong>Copilot</strong><br>Asistente de IA con Copilot SDK en VS Code</p>
+        </div>
+      </div>
+      <p class="creator-user">Idea y dirección: Fabian Collque</p>
+      <p class="about-description">Tu música donde quieras, fácil y rápido.</p>
+      <form method="dialog" class="about-actions">
+        <button class="button primary" type="submit">Cerrar</button>
+      </form>
+    </dialog>
+    <div id="track-context-menu" class="track-context-menu" role="menu" hidden></div>
+    <script src="renderer.js"></script>
+  </body>
+</html>
