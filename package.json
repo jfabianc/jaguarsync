@@ -1,6 +1,6 @@
 {
   "name": "jaguarsync",
-  "version": "0.1.0",
+  "version": "0.9.0",
   "description": "Sincroniza música y listas de reproducción con dispositivos USB en Linux",
   "author": "Copilot (asistente de IA con Copilot SDK en VS Code), con Fabian Collque",
   "desktopName": "JaguarSync",
@@ -8,6 +8,7 @@
   "license": "MIT",
   "scripts": {
     "start": "electron .",
+    "test": "node --test test/trackContrast.test.cjs test/stripCover.test.cjs test/trackResolve.test.cjs",
     "dist:linux": "electron-builder --linux AppImage"
   },
   "dependencies": {
@@ -19,6 +20,7 @@
     "electron-builder": "^26.0.12"
   },
   "build": {
+    "afterPack": "scripts/after-pack.js",
     "appId": "org.jaguarsync.app",
     "productName": "JaguarSync",
     "files": [
